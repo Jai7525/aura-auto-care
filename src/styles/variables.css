@@ -1,0 +1,31 @@
+:root {
+  /* Core Palette — Approved AURA AUTO CARE Design System */
+  --ink: #0b0b0d;
+  --panel: #131418;
+  --panel-2: #1a1c21;
+  --line: #272a31;
+  --chrome: #e9ecf0;
+  --steel: #a1a7b0;
+  --aura: #f5c518;
+  --aura-deep: #d9a800;
+
+  /* Typography */
+  --font-display: 'Chakra Petch', sans-serif;
+  --font-body: 'Barlow', sans-serif;
+
+  /* Layout & Precision Geometry */
+  --nav-height: 84px;
+  --container-max: 1760px;
+  --radius-sharp: 2px;
+  --radius-card: 4px;
+
+  /* Subtle Surface Borders & Lighting */
+  --border-subtle: 1px solid var(--line);
+  --border-accent: 1px solid rgba(245, 197, 24, 0.4);
+  --glow-subtle: 0 0 24px rgba(245, 197, 24, 0.14);
+
+  /* Transitions */
+  --ease-cinematic: cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-fast: 180ms var(--ease-cinematic);
+  --transition-base: 300ms var(--ease-cinematic);
+}
