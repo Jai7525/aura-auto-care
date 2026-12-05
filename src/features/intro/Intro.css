@@ -12,9 +12,16 @@
 .aura-intro-video {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
+  object-position: 50% 50%;
   display: block;
   background-color: #040405;
+}
+
+@media (min-width: 768px) {
+  .aura-intro-video {
+    object-position: 50% 14%;
+  }
 }
 
 .aura-intro-vignette {

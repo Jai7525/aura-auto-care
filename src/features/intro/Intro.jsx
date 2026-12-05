@@ -43,30 +43,30 @@ function getViewportProfile() {
 
 /**
  * Computes exact rendered center & width of the baked-in video logo
- * under object-fit: contain for any screen aspect ratio.
+ * under object-fit: cover (50% 14% on desktop, 50% 50% on mobile)
+ * for any screen aspect ratio.
  */
 function computeVideoLogoRect(isMobile) {
   const spec = isMobile ? VIDEO_LOGO_SPECS.mobile : VIDEO_LOGO_SPECS.desktop;
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const screenAspect = vw / vh;
+  const posX = 0.5;
+  const posY = isMobile ? 0.5 : 0.14;
 
   let renderW;
   let renderH;
-  let offsetX;
-  let offsetY;
 
   if (screenAspect > spec.aspect) {
-    renderH = vh;
-    renderW = vh * spec.aspect;
-    offsetX = (vw - renderW) / 2;
-    offsetY = 0;
-  } else {
     renderW = vw;
     renderH = vw / spec.aspect;
-    offsetX = 0;
-    offsetY = (vh - renderH) / 2;
+  } else {
+    renderH = vh;
+    renderW = vh * spec.aspect;
   }
+
+  const offsetX = (vw - renderW) * posX;
+  const offsetY = (vh - renderH) * posY;
 
   const width = renderW * spec.widthRatio;
   // aura-logo.svg viewBox is 2090 x 692
@@ -82,10 +82,9 @@ function computeVideoLogoRect(isMobile) {
 
 /**
  * Cinematic Intro Video System (Phase 3 + Pixel-Aligned Logo Flight)
- * - Uses object-fit: contain for zero upscaling blur
- * - At t=4.6s locks the vector SVG logo cleanly over the video's logo
- * - At t=5.05s shrinks & flies the center logo to the top-left navbar slot
- *   while fading into the Homepage Hero S-Class composition behind it
+ * - Uses object-fit: cover so laptops & wide screens have zero side bars
+ * - At t=4.55s locks the vector SVG logo cleanly over the video's logo
+ * - At t=4.95s transitions seamlessly into the Homepage Hero
  */
 export function Intro({
   targetLogoRef,
