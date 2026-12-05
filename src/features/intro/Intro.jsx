@@ -25,7 +25,8 @@ const VIDEO_LOGO_SPECS = {
 
 const LOCK_TIME_SEC = 4.55;
 const FLIGHT_TIME_SEC = 4.95;
-const FLIGHT_DURATION_MS = 1450;
+const FLIGHT_DURATION_MS = 1200;
+const MOBILE_FLIGHT_DURATION_MS = 1150;
 const SAFETY_TIMEOUT_MS = 10500;
 const EASE_CINEMATIC = [0.22, 1, 0.36, 1];
 const EASE_LOGO_FLIGHT = [0.65, 0, 0.35, 1];
@@ -98,7 +99,7 @@ export function Intro({
 
   const [profile] = useState(getViewportProfile);
   const [stage, setStage] = useState('playing');
-  const [mobileOverlayClear, setMobileOverlayClear] = useState(false);
+  const [backdropClear, setBackdropClear] = useState(false);
   const [logoBox, setLogoBox] = useState(null);
   const [flightDelta, setFlightDelta] = useState({ dx: 0, dy: 0, scale: 1 });
 
@@ -186,35 +187,24 @@ export function Intro({
     stageRef.current = 'flying';
     setStage('flying');
 
-    if (profile.isMobile) {
-      // Mobile sequence: Logo flies to top-left first over dark backdrop, then car reveals smoothly
-      const mobileFlightMs = 1150;
-      scheduleTimer(() => {
-        setMobileOverlayClear(true);
-        onHeroBgReveal?.();
-      }, mobileFlightMs - 100);
-
-      scheduleTimer(() => {
-        onRevealStart?.();
-      }, mobileFlightMs + 320);
-
-      scheduleTimer(() => {
-        stageRef.current = 'done';
-        onComplete?.();
-      }, mobileFlightMs + 600);
-    } else {
-      // Desktop sequence: Logo-left and car-right settle together
+    // Unified sequence (Desktop & Mobile): Logo glides top-left first over dark backdrop,
+    // then the backdrop lifts and the Hero car reveals smoothly.
+    const flightMs = profile.isMobile
+      ? MOBILE_FLIGHT_DURATION_MS
+      : FLIGHT_DURATION_MS;
+    scheduleTimer(() => {
+      setBackdropClear(true);
       onHeroBgReveal?.();
+    }, flightMs - 100);
 
-      scheduleTimer(() => {
-        onRevealStart?.();
-      }, Math.round(FLIGHT_DURATION_MS * 0.82));
+    scheduleTimer(() => {
+      onRevealStart?.();
+    }, flightMs + 350);
 
-      scheduleTimer(() => {
-        stageRef.current = 'done';
-        onComplete?.();
-      }, FLIGHT_DURATION_MS + 80);
-    }
+    scheduleTimer(() => {
+      stageRef.current = 'done';
+      onComplete?.();
+    }, flightMs + 650);
   }, [
     logoBox,
     profile.isMobile,
@@ -287,8 +277,7 @@ export function Intro({
 
   const isOverlayFading = stage === 'flying' || stage === 'skipping';
   const shouldFadeBackdrop =
-    stage === 'skipping' ||
-    (stage === 'flying' && (!profile.isMobile || mobileOverlayClear));
+    stage === 'skipping' || (stage === 'flying' && backdropClear);
 
   return (
     <div
@@ -302,8 +291,7 @@ export function Intro({
         initial={{ opacity: 1 }}
         animate={{ opacity: shouldFadeBackdrop ? 0 : 1 }}
         transition={{
-          duration:
-            stage === 'flying' ? (profile.isMobile ? 0.55 : 0.68) : 0.45,
+          duration: stage === 'flying' ? 0.55 : 0.45,
           ease: EASE_CINEMATIC,
         }}
         className="aura-intro-overlay"
@@ -317,7 +305,7 @@ export function Intro({
           preload="auto"
           animate={{ opacity: isOverlayFading ? 0 : 1 }}
           transition={{
-            duration: profile.isMobile ? 0.18 : 0.45,
+            duration: profile.isMobile ? 0.18 : 0.28,
             ease: 'easeOut',
           }}
           onEnded={() => {
@@ -361,7 +349,10 @@ export function Intro({
           transition={
             stage === 'flying'
               ? {
-                  duration: (profile.isMobile ? 1150 : FLIGHT_DURATION_MS) / 1000,
+                  duration:
+                    (profile.isMobile
+                      ? MOBILE_FLIGHT_DURATION_MS
+                      : FLIGHT_DURATION_MS) / 1000,
                   ease: EASE_LOGO_FLIGHT,
                 }
               : { duration: 0.22, ease: 'easeOut' }
